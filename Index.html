@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>PEA Smart Restroom Pro</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --pea-purple: #602179;
+            --pea-orange: #F58220;
+            --ios-bg: #f2f2f7;
+            --ios-text: #1c1c1e;
+            --success: #22c55e;
+            --warning: #f97316;
+            --soft-purple: rgba(96, 33, 121, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Kanit', sans-serif;
+            background: var(--ios-bg);
+            min-height: 100vh;
+            color: var(--ios-text);
+        }
+
+        .ios-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .ios-card {
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.35s ease;
+        }
+
+        .tab-bar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .page {
+            display: none;
+            padding-bottom: 120px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-ios-press {
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+
+        .btn-ios-press:active {
+            transform: scale(0.98);
+            opacity: 0.92;
+        }
+
+        .nav-active { color: var(--pea-purple); }
+
+        .nav-active .icon-container {
+            background: var(--soft-purple);
+        }
+
+        .check-pill input:checked + .label-box {
+            background-color: var(--success) !important;
+            color: white !important;
+            border-color: var(--success) !important;
+        }
+
+        .label-box {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-kpi-green { border-bottom: 4px solid var(--success); }
+        .card-kpi-orange { border-bottom: 4px solid var(--warning); }
+        .card-kpi-purple { border-bottom: 4px solid #9333ea; }
+        .card-kpi-gray { border-bottom: 4px solid #9ca3af; }
+
+        .tiny-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            line-height: 1;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .progress-track {
+            background: #ececf1;
+            height: 6px;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #9333ea;
+            height: 100%;
+            border-radius: 9999px;
+        }
+
+        .badge-ready {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-pending {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .badge-soft-purple {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .truncate-1 {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-approved {
+            opacity: 0.55;
+            transform: scale(0.985);
+            transition: all 0.35s ease;
+        }
+
+        .btn-approved {
+            background: #22c55e !important;
+            color: #ffffff !important;
+            cursor: not-allowed;
+        }
+
+        .btn-rejected {
+            background: #f97316 !important;
+            color: #ffffff !important;
+            cursor: not-allowed;
+        }
+
+        .fade-out-remove {
+            opacity: 0 !important;
+            transform: translateY(-6px) scale(0.98);
+            transition: all 0.35s ease;
+        }
+
+        .modal-row-bad {
+            background: #fff7ed;
+        }
+
+        .modal-row-good {
+            background: #f0fdf4;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="ios-header px-6 pt-10 pb-5">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-gray-100">
+                    <svg viewBox="0 0 100 100" class="w-9 h-9">
+                        <path d="M25 25 H60 C75 25 82 35 82 45 C82 55 75 65 60 65 H42 V85"
+                              stroke="#602179" stroke-width="14" fill="none" stroke-linecap="round"></path>
+                        <circle cx="68" cy="78" r="10" fill="#F58220"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-[11px] font-extrabold text-purple-400 uppercase tracking-widest leading-none mb-1">
+                        RESTROOM MANAGEMENT SYSTEM
+                    </p>
+                    <h1 id="main-title" class="text-3xl font-black text-gray-900 leading-none">สรุปผล</h1>
+                </div>
+            </div>
+
+            <button onclick="loadDashboard()"
+                    class="w-11 h-11 bg-gray-100 rounded-2xl flex items-center justify-center btn-ios-press">
+                <i data-lucide="refresh-cw" class="w-5 h-5 text-gray-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="px-5 mt-4">
+
+        <!-- Dashboard -->
+        <section id="page-overview" class="page active">
+            <div class="grid grid-cols-2 gap-4 mb-5">
+                <div class="ios-card p-6 card-kpi-green">
+                    <p class="tiny-label mb-2">พร้อมใช้งาน</p>
+                    <div class="stat-number" id="stat-ready">0</div>
+                </div>
+
+                <div class="ios-card p-6 card-kpi-orange">
+                    <p class="tiny-label mb-2">รอการตรวจ</p>
+                    <div class="stat-number" id="stat-pending">0</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-5">
+                <div class="ios-card p-6 card-kpi-purple">
+                    <p class="tiny-label mb-2">ความพร้อมรวม</p>
+                    <div id="stat-percent" class="text-4xl font-black text-gray-900">0%</div>
+                </div>
+
+                <div class="ios-card p-6 card-kpi-gray">
+                    <p class="tiny-label mb-2">อัปเดตล่าสุด</p>
+                    <div id="stat-last-update" class="text-lg font-black text-gray-900 leading-tight">-</div>
+                </div>
+            </div>
+
+            <div id="pending-summary" class="ios-card p-6 mb-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="section-title">จุดที่รอการตรวจ</h3>
+                    <span id="pending-count-badge"
+                          class="text-[10px] font-black px-3 py-1 rounded-full badge-pending">
+                        0 จุด
+                    </span>
+                </div>
+
+                <div id="pending-preview" class="space-y-3 text-sm text-gray-600">
+                    <div class="text-gray-400">ไม่มีจุดรอตรวจ</div>
+                </div>
+            </div>
+
+            <div class="ios-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="section-title">ความคืบหน้ารายชั้น</h3>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Floor Overview</span>
+                </div>
+                <div id="floor-breakdown" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- Status List -->
+        <section id="page-dashboard" class="page">
+            <div id="dash-list" class="space-y-4"></div>
+        </section>
+
+        <!-- Cleaner Page -->
+        <section id="page-cleaner" class="page">
+            <div id="cleaner-auth" class="ios-card p-10 text-center">
+                <div class="w-20 h-20 bg-purple-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="brush" class="w-10 h-10 text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-8">เข้าสู่ระบบแม่บ้าน</h3>
+                <input type="password"
+                       id="cleaner-pin"
+                       placeholder="••••"
+                       class="w-full p-5 rounded-2xl bg-gray-50 text-center text-4xl mb-6 outline-none font-bold border" />
+                <button onclick="login('cleaner')"
+                        class="w-full bg-[#602179] text-white py-5 rounded-2xl font-bold btn-ios-press">
+                    ยืนยันรหัส
+                </button>
+            </div>
+
+            <div id="cleaner-form" class="hidden space-y-4 pb-20">
+                <div class="ios-card p-5">
+                    <label class="text-[10px] font-bold text-purple-400 block mb-1">สถานที่</label>
+                    <select id="work-loc" class="w-full bg-transparent font-bold text-lg outline-none"></select>
+                </div>
+
+                <div class="ios-card p-5">
+                    <label class="text-[10px] font-bold text-purple-400 block mb-1">เจ้าหน้าที่</label>
+                    <select id="cleaner-select" class="w-full bg-transparent font-bold text-lg outline-none"></select>
+                </div>
+
+                <div id="checklist-grid" class="ios-card p-5 space-y-4"></div>
+
+                <div class="ios-card p-5">
+                    <textarea id="cleaner-note"
+                              placeholder="หมายเหตุเพิ่มเติม..."
+                              class="w-full bg-transparent outline-none h-24 text-sm"></textarea>
+                </div>
+
+                <button onclick="submitJob()"
+                        id="btn-submit"
+                        class="w-full bg-green-500 text-white py-5 rounded-2xl font-bold btn-ios-press shadow-xl">
+                    บันทึกข้อมูล
+                </button>
+            </div>
+        </section>
+
+        <!-- Supervisor Page -->
+        <section id="page-supervisor" class="page">
+            <div id="supervisor-auth" class="ios-card p-10 text-center">
+                <div class="w-20 h-20 bg-orange-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="user-check" class="w-10 h-10 text-orange-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-4">ผู้ตรวจสอบ</h3>
+                <input type="password"
+                       id="supervisor-pin"
+                       placeholder="••••"
+                       class="w-full p-5 rounded-2xl bg-gray-50 text-center text-4xl mb-6 outline-none font-bold border" />
+                <button onclick="login('supervisor')"
+                        class="w-full bg-[#F58220] text-white py-5 rounded-2xl font-bold btn-ios-press">
+                    เข้าสู่ระบบ
+                </button>
+            </div>
+
+            <div id="sup-content" class="hidden space-y-4">
+                <div id="pending-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- History Page -->
+        <section id="page-history" class="page">
+            <div class="ios-card p-6 space-y-4">
+                <select id="hist-loc" class="w-full bg-gray-50 p-4 rounded-xl font-bold outline-none border"></select>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="hist-mode" class="bg-gray-50 p-4 rounded-xl font-bold outline-none border">
+                        <option value="date">รายวัน</option>
+                        <option value="month">รายเดือน</option>
+                    </select>
+                    <input type="date" id="hist-val" class="bg-gray-50 p-4 rounded-xl font-bold outline-none border" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <button onclick="searchHistory()" class="py-4 rounded-xl bg-gray-100 font-bold btn-ios-press">
+                        ค้นหา
+                    </button>
+                    <button onclick="downloadPdf()" class="py-4 rounded-xl bg-red-500 text-white font-bold btn-ios-press">
+                        โหลด PDF
+                    </button>
+                </div>
+            </div>
+
+            <div id="history-list" class="mt-6 space-y-4"></div>
+        </section>
+    </main>
+
+    <nav class="tab-bar fixed bottom-0 left-0 right-0 h-24 flex items-center justify-around z-50">
+        <button onclick="switchPage('overview')" class="flex flex-col items-center text-gray-400 tab-item" id="tab-overview">
+            <i data-lucide="pie-chart" class="w-6 h-6 icon-container p-1 rounded-lg"></i>
+            <span class="text-[9px] font-bold mt-1">สรุปผล</span>
+        </button>
+
+        <button onclick="switchPage('dashboard')" class="flex flex-col items-center text-gray-400 tab-item" id="tab-dashboard">
+            <i data-lucide="layout-list" class="w-6 h-6 icon-container p-1 rounded-lg"></i>
+            <span class="text-[9px] font-bold mt-1">สถานะ</span>
+        </button>
+
+        <button onclick="switchPage('cleaner')" class="flex flex-col items-center text-gray-400 tab-item" id="tab-cleaner">
+            <i data-lucide="brush" class="w-6 h-6 icon-container p-1 rounded-lg"></i>
+            <span class="text-[9px] font-bold mt-1">แม่บ้าน</span>
+        </button>
+
+        <button onclick="switchPage('supervisor')" class="flex flex-col items-center text-gray-400 tab-item" id="tab-supervisor">
+            <i data-lucide="user-check" class="w-6 h-6 icon-container p-1 rounded-lg"></i>
+            <span class="text-[9px] font-bold mt-1">ผู้ตรวจ</span>
+        </button>
+
+        <button onclick="switchPage('history')" class="flex flex-col items-center text-gray-400 tab-item" id="tab-history">
+            <i data-lucide="file-text" class="w-6 h-6 icon-container p-1 rounded-lg"></i>
+            <span class="text-[9px] font-bold mt-1">รายงาน</span>
+        </button>
+    </nav>
+
+    <!-- Review Modal -->
+    <div id="review-modal" class="hidden fixed inset-0 z-[999] bg-black/40 px-4 py-6">
+        <div class="max-w-3xl mx-auto bg-white rounded-[26px] shadow-2xl overflow-hidden">
+            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-extrabold text-purple-400 uppercase tracking-widest mb-1">Review Before Approval</p>
+                    <h3 class="text-2xl font-black text-gray-900">ตรวจสอบรายการ</h3>
+                </div>
+                <button onclick="closeReviewModal()" class="w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                </button>
+            </div>
+
+            <div class="p-6 max-h-[75vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-4 mb-5">
+                    <div class="bg-gray-50 rounded-2xl p-4">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">สถานที่</p>
+                        <p id="review-location" class="font-black text-lg text-gray-900">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-2xl p-4">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">วันเวลา</p>
+                        <p id="review-time" class="font-black text-lg text-gray-900">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-2xl p-4">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">แม่บ้าน</p>
+                        <p id="review-cleaner" class="font-black text-lg text-gray-900">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-2xl p-4">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">สรุปผล</p>
+                        <p class="text-sm font-bold">
+                            <span id="review-normal" class="text-green-600">0</span>
+                            <span class="text-gray-400">ปกติ / </span>
+                            <span id="review-issue" class="text-orange-600">0</span>
+                            <span class="text-gray-400">มีปัญหา</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-2xl p-4 mb-5">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase mb-2">หมายเหตุ</p>
+                    <p id="review-note" class="text-sm font-semibold text-gray-700">-</p>
+                </div>
+
+                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 border-b border-gray-100">
+                        <h4 class="font-black text-gray-900">รายละเอียดรายการตรวจสอบ</h4>
+                    </div>
+                    <div id="review-checklist" class="divide-y divide-gray-100"></div>
+                </div>
+
+                <div class="mt-5">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase mb-2 block">เหตุผลกรณีไม่ผ่าน / ต้องแก้ไข</label>
+                    <textarea id="review-reason" placeholder="ระบุเหตุผลเพิ่มเติม (ถ้ามี)" class="w-full bg-gray-50 border rounded-2xl p-4 outline-none h-24 text-sm"></textarea>
+                </div>
+            </div>
+
+            <div class="px-6 py-5 border-t border-gray-100 flex gap-3">
+                <button id="modal-reject-btn" onclick="rejectCurrentTask()" class="flex-1 bg-orange-500 text-white py-4 rounded-2xl font-black">
+                    ไม่ผ่าน / ต้องแก้ไข
+                </button>
+                <button id="modal-approve-btn" onclick="approveCurrentTask()" class="flex-1 bg-[#602179] text-white py-4 rounded-2xl font-black">
+                    อนุมัติงาน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbz8O4SGT1147N10BzWKQUtUgtEa9SW7qBHiXL6MnCEYKiO4I9JxQLvQuPKbem_iTeCq/exec";
+
+        const CLEANER_LIST = ["จันทร์กาน", "ธิดารัตน์"];
+
+        const LOCATIONS = [
+            "ห้องน้ำชาย ชั้น 1",
+            "ห้องน้ำหญิง ชั้น 1",
+            "ห้องน้ำคนพิการ ชั้น 1",
+            "ห้องน้ำชาย ชั้น 2",
+            "ห้องน้ำหญิง ชั้น 2",
+            "ห้องน้ำรวม ชั้น 2",
+            "ห้องน้ำชาย ชั้น 3",
+            "ห้องน้ำหญิง ชั้น 3",
+            "ห้องน้ำรวม ชั้น 3"
+        ];
+
+        const CHECKLISTS = [
+            "คราบสกปรกทั่วไป",
+            "วาล์วน้ำ/ก๊อก (โถ)",
+            "กลิ่น/คราบ (โถ)",
+            "วาล์วน้ำ/ก๊อก (ชักโครก)",
+            "คราบสกปรก (ชักโครก)",
+            "พื้นแห้ง ไม่ลื่น",
+            "กระดาษชำระ (ในห้อง)",
+            "กระดาษสำรอง",
+            "สภาพถังขยะ",
+            "ขยะไม่ล้นถัง",
+            "กลิ่นภาพรวม",
+            "ไฟส่องสว่าง",
+            "กระจกสะอาด",
+            "ความสะอาด (พิการ)",
+            "กริ่งฉุกเฉิน"
+        ];
+
+        let CURRENT_REVIEW_TASK = null;
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('nav-active'));
+            document.getElementById('tab-' + pageName).classList.add('nav-active');
+
+            lucide.createIcons();
+
+            if (pageName === 'overview' || pageName === 'dashboard') {
+                loadDashboard();
+            }
+        }
+
+        async function api(payload) {
+            try {
+                const response = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload),
+                    redirect: 'follow'
+                });
+
+                const text = await response.text();
+
+                try {
+                    return JSON.parse(text);
+                } catch (parseErr) {
+                    console.error('JSON Parse Error:', parseErr, text);
+                    return { success: false, message: 'รูปแบบข้อมูลตอบกลับไม่ถูกต้อง' };
+                }
+            } catch (error) {
+                console.error('API ERROR:', error);
+                return null;
+            }
+        }
+
+        async function login(role) {
+            const roleMap = {
+                cleaner: {
+                    pinId: 'cleaner-pin',
+                    authId: 'cleaner-auth',
+                    contentId: 'cleaner-form'
+                },
+                supervisor: {
+                    pinId: 'supervisor-pin',
+                    authId: 'supervisor-auth',
+                    contentId: 'sup-content'
+                }
+            };
+
+            const cfg = roleMap[role];
+            if (!cfg) {
+                alert("ไม่พบบทบาทผู้ใช้งาน");
+                return;
+            }
+
+            const pinEl = document.getElementById(cfg.pinId);
+            const authEl = document.getElementById(cfg.authId);
+            const contentEl = document.getElementById(cfg.contentId);
+
+            if (!pinEl || !authEl || !contentEl) {
+                alert("โครงสร้างหน้าเว็บไม่ถูกต้อง กรุณาตรวจสอบ id ใน HTML");
+                return;
+            }
+
+            const pin = String(pinEl.value || '').trim();
+            if (!pin) {
+                alert("กรุณากรอกรหัส PIN");
+                pinEl.focus();
+                return;
+            }
+
+            const res = await api({
+                action: 'login',
+                pin: pin,
+                role: role
+            });
+
+            if (res && res.success) {
+                authEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+
+                if (role === 'supervisor') {
+                    loadPending(pin);
+                }
+            } else {
+                alert(res ? (res.message || "เข้าสู่ระบบไม่สำเร็จ") : "เชื่อมต่อไม่ได้");
+            }
+        }
+
+        async function loadDashboard() {
+            const res = await api({ action: 'getDashboard' });
+            if (!res) return;
+
+            let ready = 0;
+            let pending = 0;
+            let latestTime = "-";
+            const pendingLocations = [];
+
+            const floorStats = {
+                "ชั้น 1": { r: 0, t: 3 },
+                "ชั้น 2": { r: 0, t: 3 },
+                "ชั้น 3": { r: 0, t: 3 }
+            };
+
+            Object.entries(res).forEach(([loc, info]) => {
+                if (info.status === 'ready') {
+                    ready++;
+                } else {
+                    pending++;
+                    pendingLocations.push(loc);
+                }
+
+                for (let floor in floorStats) {
+                    if (loc.includes(floor) && info.status === 'ready') {
+                        floorStats[floor].r++;
+                    }
+                }
+
+                if (info.time && info.time !== "-") {
+                    latestTime = info.time;
+                }
+            });
+
+            const total = ready + pending;
+            const percent = total > 0 ? ((ready / total) * 100).toFixed(1) : "0.0";
+
+            document.getElementById('stat-ready').innerText = ready;
+            document.getElementById('stat-pending').innerText = pending;
+            document.getElementById('stat-percent').innerText = percent + "%";
+            document.getElementById('stat-last-update').innerText = latestTime;
+            document.getElementById('pending-count-badge').innerText = pending + " จุด";
+
+            const pendingPreviewEl = document.getElementById('pending-preview');
+            if (pendingLocations.length > 0) {
+                pendingPreviewEl.innerHTML = pendingLocations.slice(0, 3).map(loc => `
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <span class="font-bold text-gray-700 truncate-1 pr-3">${loc}</span>
+                        <span class="text-[10px] font-black px-3 py-1 rounded-full badge-pending">รอตรวจ</span>
+                    </div>
+                `).join('');
+            } else {
+                pendingPreviewEl.innerHTML = `<div class="text-gray-400">ไม่มีจุดรอตรวจ</div>`;
+            }
+
+            document.getElementById('floor-breakdown').innerHTML = Object.entries(floorStats).map(([floor, stat]) => `
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-2">
+                        <span>${floor}</span>
+                        <span>${stat.r}/${stat.t}</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${(stat.r / stat.t) * 100}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('dash-list').innerHTML = Object.entries(res).map(([loc, info]) => `
+                <div class="ios-card p-5 flex justify-between items-center border-l-4 ${info.status === 'ready' ? 'border-green-500' : 'border-orange-500'}">
+                    <div class="min-w-0 pr-3">
+                        <h4 class="font-bold text-gray-800 text-sm truncate-1">${loc}</h4>
+                        <p class="text-[10px] text-gray-400 mt-1 uppercase">${info.time}</p>
+                    </div>
+                    <span class="text-[9px] font-black px-3 py-1 rounded-full ${info.status === 'ready' ? 'badge-ready' : 'badge-pending'}">
+                        ${info.status === 'ready' ? 'READY' : 'PENDING'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        async function submitJob() {
+            const btn = document.getElementById('btn-submit');
+            btn.disabled = true;
+            btn.innerText = "กำลังบันทึก...";
+
+            const checklists = CHECKLISTS.map((_, i) => {
+                return document.getElementById(`chk-${i}`).checked ? "ปกติ" : "ชำรุด/มีปัญหา";
+            });
+
+            const res = await api({
+                action: 'submitJob',
+                formData: {
+                    location: document.getElementById('work-loc').value,
+                    cleanerName: document.getElementById('cleaner-select').value,
+                    checklists: checklists,
+                    note: document.getElementById('cleaner-note').value
+                }
+            });
+
+            if (res && res.success) {
+                alert("บันทึกสำเร็จ");
+                location.reload();
+            } else {
+                btn.disabled = false;
+                btn.innerText = "บันทึกข้อมูล";
+                alert(res ? (res.message || "บันทึกไม่สำเร็จ") : "เชื่อมต่อไม่ได้");
+            }
+        }
+
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function encodeTaskForButton(task) {
+            return encodeURIComponent(JSON.stringify(task));
+        }
+
+        function decodeTaskFromButton(encoded) {
+            return JSON.parse(decodeURIComponent(encoded));
+        }
+
+        async function loadPending(pin) {
+            const res = await api({
+                action: 'getPending',
+                pin: pin
+            });
+
+            const container = document.getElementById('pending-list');
+
+            if (!res || !res.tasks || res.tasks.length === 0) {
+                container.innerHTML = '<div class="text-center py-20 text-gray-300 font-bold">ไม่มีงานค้าง ✨</div>';
+                return;
+            }
+
+            container.innerHTML = res.tasks.map(task => {
+                const encodedTask = encodeTaskForButton(task);
+                return `
+                    <div id="task-card-${task.id}" class="ios-card p-6 border border-orange-100">
+                        <div class="flex justify-between items-start gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-gray-800 truncate-1">${escapeHtml(task.location)}</h4>
+                                <p class="text-[10px] text-purple-600 font-bold mt-1">แม่บ้าน: ${escapeHtml(task.cleaner)}</p>
+                                <p class="text-[10px] text-gray-400 mt-1">ปกติ ${task.normalCount || 0} | มีปัญหา ${task.issueCount || 0}</p>
+                            </div>
+                            <span class="text-[10px] text-gray-400 whitespace-nowrap">${escapeHtml(task.time)}</span>
+                        </div>
+
+                        <button
+                            id="approve-btn-${task.id}"
+                            data-task="${encodedTask}"
+                            onclick="openReviewModalFromEncoded(this.dataset.task)"
+                            class="w-full bg-[#602179] text-white py-4 rounded-xl font-bold mt-4 btn-ios-press">
+                            ตรวจรายละเอียด
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReviewModalFromEncoded(encodedTask) {
+            const task = decodeTaskFromButton(encodedTask);
+            openReviewModal(task);
+        }
+
+        function openReviewModal(task) {
+            CURRENT_REVIEW_TASK = task;
+
+            document.getElementById('review-location').innerText = task.location || '-';
+            document.getElementById('review-time').innerText = task.time || '-';
+            document.getElementById('review-cleaner').innerText = task.cleaner || '-';
+            document.getElementById('review-note').innerText = task.note || '-';
+            document.getElementById('review-normal').innerText = task.normalCount || 0;
+            document.getElementById('review-issue').innerText = task.issueCount || 0;
+            document.getElementById('review-reason').value = '';
+
+            const wrap = document.getElementById('review-checklist');
+            wrap.innerHTML = (task.checklists || []).map((v, i) => {
+                const isGood = v === 'ปกติ';
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between ${isGood ? 'modal-row-good' : 'modal-row-bad'}">
+                        <div class="pr-3">
+                            <p class="text-sm font-bold text-gray-800">${i + 1}. ${escapeHtml(CHECKLISTS[i] || '')}</p>
+                        </div>
+                        <span class="text-[10px] font-black px-3 py-1 rounded-full ${isGood ? 'badge-ready' : 'badge-pending'}">
+                            ${escapeHtml(v)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('review-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReviewModal() {
+            CURRENT_REVIEW_TASK = null;
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+
+        async function approveCurrentTask() {
+            if (!CURRENT_REVIEW_TASK) return;
+            await approveTask(CURRENT_REVIEW_TASK.id);
+        }
+
+        async function rejectCurrentTask() {
+            if (!CURRENT_REVIEW_TASK) return;
+            await rejectTask(CURRENT_REVIEW_TASK.id);
+        }
+
+        async function approveTask(id) {
+            const pinEl = document.getElementById('supervisor-pin');
+            const pin = pinEl ? String(pinEl.value || '').trim() : '';
+
+            if (!pin) {
+                alert("ไม่พบรหัสผู้ตรวจสอบ กรุณาเข้าสู่ระบบใหม่");
+                return;
+            }
+
+            const cardEl = document.getElementById(`task-card-${id}`);
+            const btnEl = document.getElementById(`approve-btn-${id}`);
+            const modalApproveBtn = document.getElementById('modal-approve-btn');
+            const modalRejectBtn = document.getElementById('modal-reject-btn');
+
+            if (modalApproveBtn) modalApproveBtn.disabled = true;
+            if (modalRejectBtn) modalRejectBtn.disabled = true;
+
+            const res = await api({
+                action: 'approve',
+                id: id,
+                approver: "หัวหน้างาน",
+                pin: pin
+            });
+
+            if (res && res.success) {
+                if (btnEl) {
+                    btnEl.innerText = "อนุมัติแล้ว";
+                    btnEl.classList.add('btn-approved');
+                    btnEl.disabled = true;
+                }
+
+                closeReviewModal();
+
+                if (cardEl) {
+                    cardEl.classList.add('task-approved');
+
+                    setTimeout(() => {
+                        cardEl.classList.add('fade-out-remove');
+
+                        setTimeout(() => {
+                            cardEl.remove();
+
+                            const container = document.getElementById('pending-list');
+                            if (container && container.children.length === 0) {
+                                container.innerHTML = '<div class="text-center py-20 text-gray-300 font-bold">ไม่มีงานค้าง ✨</div>';
+                            }
+                        }, 350);
+                    }, 700);
+                }
+
+                loadDashboard();
+            } else {
+                alert(res ? (res.message || "อนุมัติไม่สำเร็จ") : "เชื่อมต่อไม่ได้");
+            }
+
+            if (modalApproveBtn) modalApproveBtn.disabled = false;
+            if (modalRejectBtn) modalRejectBtn.disabled = false;
+        }
+
+        async function rejectTask(id) {
+            const pinEl = document.getElementById('supervisor-pin');
+            const pin = pinEl ? String(pinEl.value || '').trim() : '';
+            const reason = String(document.getElementById('review-reason').value || '').trim();
+
+            if (!pin) {
+                alert("ไม่พบรหัสผู้ตรวจสอบ กรุณาเข้าสู่ระบบใหม่");
+                return;
+            }
+
+            const cardEl = document.getElementById(`task-card-${id}`);
+            const btnEl = document.getElementById(`approve-btn-${id}`);
+            const modalApproveBtn = document.getElementById('modal-approve-btn');
+            const modalRejectBtn = document.getElementById('modal-reject-btn');
+
+            if (modalApproveBtn) modalApproveBtn.disabled = true;
+            if (modalRejectBtn) modalRejectBtn.disabled = true;
+
+            const res = await api({
+                action: 'reject',
+                id: id,
+                approver: "หัวหน้างาน",
+                pin: pin,
+                reason: reason
+            });
+
+            if (res && res.success) {
+                if (btnEl) {
+                    btnEl.innerText = "ส่งกลับแก้ไขแล้ว";
+                    btnEl.classList.add('btn-rejected');
+                    btnEl.disabled = true;
+                }
+
+                closeReviewModal();
+
+                if (cardEl) {
+                    cardEl.classList.add('task-approved');
+
+                    setTimeout(() => {
+                        cardEl.classList.add('fade-out-remove');
+
+                        setTimeout(() => {
+                            cardEl.remove();
+
+                            const container = document.getElementById('pending-list');
+                            if (container && container.children.length === 0) {
+                                container.innerHTML = '<div class="text-center py-20 text-gray-300 font-bold">ไม่มีงานค้าง ✨</div>';
+                            }
+                        }, 350);
+                    }, 700);
+                }
+
+                loadDashboard();
+            } else {
+                alert(res ? (res.message || "ส่งกลับแก้ไขไม่สำเร็จ") : "เชื่อมต่อไม่ได้");
+            }
+
+            if (modalApproveBtn) modalApproveBtn.disabled = false;
+            if (modalRejectBtn) modalRejectBtn.disabled = false;
+        }
+
+        async function searchHistory() {
+            const filter = {
+                mode: document.getElementById('hist-mode').value,
+                value: document.getElementById('hist-val').value,
+                location: document.getElementById('hist-loc').value
+            };
+
+            const res = await api({
+                action: 'getHistory',
+                filter: filter
+            });
+
+            document.getElementById('history-list').innerHTML =
+                (res && res.length > 0)
+                    ? res.map(h => `
+                        <div class="ios-card p-4 text-xs shadow-sm">
+                            <div class="flex justify-between font-bold gap-3">
+                                <span class="truncate-1">${escapeHtml(h.location)}</span>
+                                <span class="text-[9px] text-gray-400 whitespace-nowrap">${escapeHtml(h.time)}</span>
+                            </div>
+                            <div class="flex justify-between mt-2 text-gray-500 gap-3">
+                                <span class="truncate-1">${escapeHtml(h.cleaner)}</span>
+                                <span class="font-bold whitespace-nowrap ${String(h.status).includes('อนุมัติ') ? 'text-green-600' : 'text-orange-600'}">
+                                    ${escapeHtml(h.status)}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p class="text-center text-gray-400">ไม่พบข้อมูล</p>';
+        }
+
+        async function downloadPdf() {
+            const filter = {
+                mode: document.getElementById('hist-mode').value,
+                value: document.getElementById('hist-val').value,
+                location: document.getElementById('hist-loc').value
+            };
+
+            if (!filter.value) {
+                alert("ระบุวันที่");
+                return;
+            }
+
+            const res = await api({
+                action: 'createPdf',
+                filter: filter
+            });
+
+            if (res && res.success) {
+                window.open(res.url, '_blank');
+            } else {
+                alert(res ? (res.message || "ไม่พบข้อมูลสำหรับ PDF") : "เชื่อมต่อไม่ได้");
+            }
+        }
+
+        window.onload = () => {
+            const workLoc = document.getElementById('work-loc');
+            const histLoc = document.getElementById('hist-loc');
+            const cleanerSelect = document.getElementById('cleaner-select');
+
+            histLoc.add(new Option("ทุกจุดตรวจสอบ", "all"));
+
+            LOCATIONS.forEach(loc => {
+                workLoc.add(new Option(loc, loc));
+                histLoc.add(new Option(loc, loc));
+            });
+
+            CLEANER_LIST.forEach(cleaner => {
+                cleanerSelect.add(new Option(cleaner, cleaner));
+            });
+
+            document.getElementById('checklist-grid').innerHTML = CHECKLISTS.map((item, i) => `
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-bold text-gray-600">${i + 1}. ${escapeHtml(item)}</span>
+                    <label class="check-pill shrink-0">
+                        <input type="checkbox" id="chk-${i}" checked class="hidden">
+                        <div class="label-box px-6 py-2 rounded-xl text-[10px] font-bold bg-gray-50 text-gray-400 uppercase">
+                            ปกติ
+                        </div>
+                    </label>
+                </div>
+            `).join('');
+
+            document.getElementById('hist-val').valueAsDate = new Date();
+
+            switchPage('overview');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
