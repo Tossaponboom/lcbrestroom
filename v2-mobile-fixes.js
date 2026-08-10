@@ -27,7 +27,7 @@
 
   function applyQrLock(){
     const code = new URLSearchParams(location.search).get('loc');
-    if (!code || !window.QRMAP || !QRMAP[code]) return;
+    if (!code || typeof QRMAP === 'undefined' || !QRMAP[code]) return;
 
     const locSelect = document.getElementById('m-loc');
     const cleanerSelect = document.getElementById('m-cleaner');
